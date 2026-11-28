@@ -4,6 +4,7 @@ interface UserSchemaInfo extends Document {
   name: string;
   email: string;
   password?: string;
+  role: "user" | "partner" | "admin";
   createdAt: Date;
   updatedAt: Date;
 }
@@ -26,6 +27,11 @@ const userSchema = new Schema<UserSchemaInfo>(
       type: String,
       trim: true,
       minlength: 8,
+    },
+    role: {
+      type: "string",
+      default: "user",
+      enum: ["user", "partner", "admin"],
     },
   },
   {
