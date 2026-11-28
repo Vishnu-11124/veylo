@@ -18,12 +18,14 @@ const userSchema = new Schema<UserSchemaInfo>(
     email: {
       type: String,
       unique: true,
+      lowercase: true,
       trim: true,
       required: true,
     },
     password: {
       type: String,
       trim: true,
+      minlength: 8,
     },
   },
   {
@@ -31,5 +33,7 @@ const userSchema = new Schema<UserSchemaInfo>(
   },
 );
 
-const User = mongoose.models.User || mongoose.model("User", userSchema);
+const User =
+  mongoose.models.User || mongoose.model<UserSchemaInfo>("User", userSchema);
+
 export default User;
