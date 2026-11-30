@@ -1,11 +1,16 @@
+import Footer from '@/components/Footer'
+import Navbar from '@/components/Navbar'
+import PublicHome from '@/components/PublicHome'
 import React from 'react'
 
-const page = () => {
+const Home = () => {
   return (
     <div>
-      <h1>hi</h1>
+      <Navbar />
+      <PublicHome />
+      <Footer />
     </div>
   )
 }
 
-export default page
+export default Home
