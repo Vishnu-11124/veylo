@@ -2,11 +2,17 @@
 
 import React from "react";
 import { motion } from "motion/react";
-import { Bike, Car, Truck, ArrowRight, ShieldCheck } from "lucide-react";
+import { Bike, Car, Truck, ArrowRight } from "lucide-react";
 
 const HeroSection = () => {
+  const vehicles = [
+    { icon: Bike, name: "Bikes" },
+    { icon: Car, name: "Cars" },
+    { icon: Truck, name: "Trucks" },
+  ];
+
   return (
-    <section className="relative min-h-screen w-full overflow-hidden">
+    <section className="relative h-screen w-full overflow-hidden">
       {/* Background Image */}
       <div
         className="absolute inset-0 bg-cover bg-center bg-no-repeat"
@@ -18,24 +24,13 @@ const HeroSection = () => {
       <div className="absolute inset-0 bg-linear-to-b from-black/30 via-black/30 to-black/80" />
 
       {/* Hero Content */}
-      <div className="relative z-10 flex min-h-screen flex-col items-center justify-center px-6 text-center">
-        {/* Badge
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="mb-7 flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/10 px-5 py-2 text-sm font-medium text-amber-300 backdrop-blur-md"
-        >
-          <ShieldCheck size={17} />
-          Your Journey, Your Choice
-        </motion.div> */}
-
+      <div className="relative z-10 flex h-full flex-col items-center justify-center px-4 py-6 text-center sm:px-6">
         {/* Heading */}
         <motion.h1
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7 }}
-          className="max-w-4xl text-5xl font-extrabold leading-tight tracking-tight text-white sm:text-6xl md:text-7xl"
+          className="max-w-4xl text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl md:text-5xl lg:text-6xl"
         >
           Book Your Ride.
           <span className="block text-amber-400">Explore Your World.</span>
@@ -46,7 +41,7 @@ const HeroSection = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3, duration: 0.6 }}
-          className="mt-6 max-w-2xl text-base leading-relaxed text-gray-300 sm:text-lg"
+          className="mt-5 max-w-xl text-sm leading-relaxed text-gray-300 sm:text-base md:text-lg"
         >
           Find the perfect vehicle for every journey. Book bikes, cars, and
           trucks with ease, convenience, and confidence.
@@ -57,19 +52,15 @@ const HeroSection = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.5, duration: 0.6 }}
-          className="mt-10 flex flex-wrap items-center justify-center gap-4"
+          className="mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4"
         >
-          {[
-            { icon: Bike, name: "Bikes" },
-            { icon: Car, name: "Cars" },
-            { icon: Truck, name: "Trucks" },
-          ].map((vehicle) => (
+          {vehicles.map(({ icon: Icon, name }) => (
             <div
-              key={vehicle.name}
-              className="flex min-w-28 flex-col items-center gap-3 rounded-2xl border border-white/15 bg-white/10 px-7 py-5 text-white backdrop-blur-md transition-all duration-300 hover:border-amber-400/60 hover:bg-amber-400/10"
+              key={name}
+              className="flex min-w-24 flex-col items-center gap-2 rounded-xl border border-white/15 bg-white/10 px-5 py-4 text-white backdrop-blur-md transition-all duration-300 hover:border-amber-400/60 hover:bg-amber-400/10 sm:min-w-28 sm:px-6"
             >
-              <vehicle.icon size={32} className="text-amber-400" />
-              <span className="text-sm font-semibold">{vehicle.name}</span>
+              <Icon size={24} className="text-amber-400" />
+              <span className="text-xs font-semibold sm:text-sm">{name}</span>
             </div>
           ))}
         </motion.div>
@@ -82,17 +73,18 @@ const HeroSection = () => {
           transition={{ delay: 0.7, duration: 0.5 }}
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
-          className="mt-10 inline-flex items-center gap-3 rounded-full bg-amber-500 px-8 py-4 text-base font-bold text-black shadow-lg shadow-amber-500/20 transition-colors hover:bg-amber-400"
+          className="mt-8 inline-flex items-center gap-2 rounded-full bg-amber-500 px-7 py-3 text-sm font-bold text-black shadow-lg shadow-amber-500/20 transition-colors hover:bg-amber-400 sm:px-8 sm:py-3.5 sm:text-base"
         >
           Book Your Vehicle
-          <ArrowRight size={20} />
+          <ArrowRight size={18} />
         </motion.a>
 
+        {/* Supporting Text */}
         <motion.p
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1 }}
-          className="mt-5 text-sm text-gray-400"
+          className="mt-4 text-xs text-gray-400 sm:text-sm"
         >
           Simple booking. Comfortable journeys.
         </motion.p>
