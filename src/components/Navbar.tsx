@@ -5,10 +5,12 @@ import { motion, AnimatePresence } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, ArrowUpRight } from "lucide-react";
+import AuthModel from "./AuthModel";
 
 const Navbar = () => {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [authOpen, setAuthOpen] = useState(false);
 
   const navItems = [
     { name: "Home", href: "/" },
@@ -62,13 +64,16 @@ const Navbar = () => {
         </div>
 
         {/* Desktop Login */}
-        <Link
-          href="/login"
-          className="hidden items-center gap-2 rounded-full bg-amber-500 px-5 py-2.5 text-sm font-semibold text-black transition-all duration-300 hover:bg-amber-400 md:inline-flex"
+
+        <motion.button
+          type="button"
+          onClick={() => setAuthOpen(true)}
+          whileHover={{ scale: 1.04 }}
+          whileTap={{ scale: 0.96 }}
+          className="hidden md:inline-flex items-center justify-center rounded-full bg-amber-500 px-6 py-2 text-sm font-semibold text-black shadow-md shadow-amber-500/15 transition-colors duration-300 hover:bg-amber-400"
         >
           Login
-          <ArrowUpRight size={16} />
-        </Link>
+        </motion.button>
 
         {/* Mobile Menu Button */}
         <button
@@ -113,19 +118,21 @@ const Navbar = () => {
                   );
                 })}
 
-                <Link
-                  href="/login"
-                  onClick={() => setMenuOpen(false)}
+                <button
+                  onClick={() => {
+                    (setMenuOpen(false), setAuthOpen(true));
+                  }}
                   className="mt-2 flex items-center justify-center gap-2 rounded-lg bg-amber-500 px-4 py-3 text-sm font-semibold text-black transition-colors hover:bg-amber-400"
                 >
                   Login
                   <ArrowUpRight size={16} />
-                </Link>
+                </button>
               </div>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
+      <AuthModel open={authOpen} onClose={() => setAuthOpen(false)} />
     </motion.header>
   );
 };
