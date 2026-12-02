@@ -25,6 +25,7 @@ const Navbar = () => {
         initial={{ y: -60, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.5 }}
+        exit={{ y: -60, opacity: 0 }}
         className="absolute top-0 z-50 w-full"
       >
         <nav className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-8 lg:px-10">

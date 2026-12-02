@@ -1,72 +1,258 @@
 "use client";
-import React, { useState } from "react";
-import { motion } from "motion/react";
-import { Lock, Mail, User, X } from "lucide-react";
 
-type authModelPropType = {
-  open: Boolean;
+import React, { useState } from "react";
+import { motion, AnimatePresence } from "motion/react";
+import { Lock, Mail, User, X } from "lucide-react";
+import { useForm } from "react-hook-form";
+
+type AuthModelPropType = {
+  open: boolean;
   onClose: () => void;
 };
-type authModelStateType = "signIn" | "signUp" | "otp";
 
-const AuthModel = ({ open, onClose }: authModelPropType) => {
-  const [state, setState] = useState<authModelStateType>("signIn");
+interface UserInfo {
+  name?: string;
+  email: string;
+  password: string;
+}
+
+type AuthModelStateType = "signIn" | "signUp";
+
+const AuthModel = ({ open, onClose }: AuthModelPropType) => {
+  const [state, setState] = useState<AuthModelStateType>("signIn");
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+    clearErrors,
+  } = useForm<UserInfo>({
+    defaultValues: {
+      name: "",
+      email: "",
+      password: "",
+    },
+    shouldUnregister: false,
+  });
+
+  // Add your authentication logic here
+  const submitUser = (data: UserInfo) => {
+    console.log(data);
+  };
+
+  const switchState = () => {
+    setState((prev) => (prev === "signIn" ? "signUp" : "signIn"));
+    clearErrors();
+  };
+
   return (
-    <>
+    <AnimatePresence>
       {open && (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm"
+          exit={{ opacity: 0 }}
+          onClick={onClose}
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/75 px-4 py-6 backdrop-blur-sm"
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 40 }}
+            initial={{ opacity: 0, scale: 0.95, y: 25 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 0.35, ease: "easeOut" }}
+            exit={{ opacity: 0, scale: 0.95, y: 20 }}
+            transition={{ duration: 0.25, ease: "easeOut" }}
+            onClick={(e) => e.stopPropagation()}
+            className="relative my-auto w-full max-w-md overflow-hidden rounded-2xl border border-white/10 bg-[#111111] p-6 shadow-2xl shadow-black/50 sm:p-8"
           >
-            <div>
+            {/* Close Button */}
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close authentication modal"
+              className="absolute right-5 top-5 rounded-full p-2 text-gray-400 transition-colors hover:bg-white/10 hover:text-white"
+            >
+              <X size={20} />
+            </button>
+
+            {/* Header */}
+            <div className="mb-8 text-center">
+              <h1 className="text-3xl font-extrabold tracking-tight text-white">
+                Veylo<span className="text-amber-500">.</span>
+              </h1>
+
+              <h2 className="mt-5 text-xl font-bold text-white">
+                {state === "signIn" ? "Welcome Back" : "Create Your Account"}
+              </h2>
+
+              <p className="mt-2 text-sm text-gray-400">
+                {state === "signIn"
+                  ? "Sign in to continue your journey with Veylo."
+                  : "Join Veylo and find your perfect ride."}
+              </p>
+            </div>
+
+            {/* Form */}
+            <form onSubmit={handleSubmit(submitUser)} className="space-y-5">
+              {/* Name */}
+              {state === "signUp" && (
+                <div>
+                  <label className="mb-2 block text-sm font-medium text-gray-300">
+                    Full Name
+                  </label>
+
+                  <div className="relative">
+                    <User
+                      size={18}
+                      className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"
+                    />
+
+                    <input
+                      type="text"
+                      placeholder="Enter your name"
+                      autoComplete="name"
+                      {...register("name", {
+                        required: "Name is required",
+                        minLength: {
+                          value: 2,
+                          message: "Name must contain at least 2 characters",
+                        },
+                      })}
+                      className="w-full rounded-xl border border-white/10 bg-white/5 py-3 pl-11 pr-4 text-sm text-white outline-none transition-all placeholder:text-gray-500 focus:border-amber-500 focus:bg-white/[0.07]"
+                    />
+                  </div>
+
+                  {errors.name && (
+                    <p className="mt-1.5 text-xs text-red-400">
+                      {errors.name.message}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {/* Email */}
               <div>
-                <X onClick={onClose} />
-              </div>
-              <div>
-                <h1>Veylo</h1>
+                <label className="mb-2 block text-sm font-medium text-gray-300">
+                  Email Address
+                </label>
+
+                <div className="relative">
+                  <Mail
+                    size={18}
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"
+                  />
+
+                  <input
+                    type="email"
+                    placeholder="Enter your email"
+                    autoComplete="email"
+                    {...register("email", {
+                      required: "Email is required",
+                      pattern: {
+                        value:
+                          /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
+                        message: "Please enter a valid email address",
+                      },
+                    })}
+                    className="w-full rounded-xl border border-white/10 bg-white/5 py-3 pl-11 pr-4 text-sm text-white outline-none transition-all placeholder:text-gray-500 focus:border-amber-500 focus:bg-white/[0.07]"
+                  />
+                </div>
+
+                {errors.email && (
+                  <p className="mt-1.5 text-xs text-red-400">
+                    {errors.email.message}
+                  </p>
+                )}
               </div>
 
-              <form>
-                {state !== "signIn" && (
-                  <div>
-                    <User />
-                    <input type="text" />
-                  </div>
-                )}
-                <div>
-                  <Mail />
-                  <input type="email" />
-                </div>
-                <div>
-                  <Lock />
-                  <input type="password" />
-                </div>
-                <button>{state === "signIn" ? "Sign In" : "Sign Up"}</button>
-                <hr />
-                <p>
-                  {state === "signIn"
-                    ? "Don't have an account?"
-                    : "Already have an account?"}{" "}
-                  <span
-                    onClick={() =>
-                      setState(state === "signIn" ? "signUp" : "signIn")
+              {/* Password */}
+              <div>
+                <label className="mb-2 block text-sm font-medium text-gray-300">
+                  Password
+                </label>
+
+                <div className="relative">
+                  <Lock
+                    size={18}
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"
+                  />
+
+                  <input
+                    type="password"
+                    placeholder="Enter your password"
+                    autoComplete={
+                      state === "signIn" ? "current-password" : "new-password"
                     }
+                    {...register("password", {
+                      required: "Password is required",
+                      minLength: {
+                        value: 6,
+                        message: "Password must be at least 6 characters",
+                      },
+                    })}
+                    className="w-full rounded-xl border border-white/10 bg-white/5 py-3 pl-11 pr-4 text-sm text-white outline-none transition-all placeholder:text-gray-500 focus:border-amber-500 focus:bg-white/[0.07]"
+                  />
+                </div>
+
+                {errors.password && (
+                  <p className="mt-1.5 text-xs text-red-400">
+                    {errors.password.message}
+                  </p>
+                )}
+              </div>
+
+              {/* Forgot Password */}
+              {/* {state === "signIn" && (
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    className="text-xs font-medium text-amber-500 transition-colors hover:text-amber-400"
                   >
-                    {state === "signIn" ? "Sign Up" : "Sign In"}
-                  </span>
-                </p>
-              </form>
+                    Forgot Password?
+                  </button>
+                </div>
+              )} */}
+
+              {/* Submit Button */}
+              <motion.button
+                type="submit"
+                whileHover={{ scale: 1.01 }}
+                whileTap={{ scale: 0.98 }}
+                className="w-full rounded-xl bg-amber-500 py-3.5 text-sm font-bold text-black shadow-lg shadow-amber-500/10 transition-colors hover:bg-amber-400"
+              >
+                {state === "signIn" ? "Sign In" : "Create Account"}
+              </motion.button>
+            </form>
+
+            {/* Divider */}
+            <div className="my-6 flex items-center gap-4">
+              <div className="h-px flex-1 bg-white/10" />
+              <span className="text-xs text-gray-500">OR</span>
+              <div className="h-px flex-1 bg-white/10" />
             </div>
+
+            {/* Switch Auth Mode */}
+            <p className="text-center text-sm text-gray-400">
+              {state === "signIn"
+                ? "Don't have an account?"
+                : "Already have an account?"}
+
+              <button
+                type="button"
+                onClick={switchState}
+                className="ml-1.5 font-semibold text-amber-500 transition-colors hover:text-amber-400"
+              >
+                {state === "signIn" ? "Sign Up" : "Sign In"}
+              </button>
+            </p>
+
+            {/* Footer */}
+            <p className="mt-7 text-center text-[11px] leading-relaxed text-gray-500">
+              By continuing, you agree to Veylo's Terms of Service and Privacy
+              Policy.
+            </p>
           </motion.div>
         </motion.div>
       )}
-    </>
+    </AnimatePresence>
   );
 };
 

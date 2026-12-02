@@ -8,7 +8,7 @@ const PublicHome = () => {
     const [authOpen, setAuthOpen] = useState(false)
   return (
     <>
-      <HeroSection />
+      <HeroSection openAuth={() => setAuthOpen(true)}/>
       <VehicleSlider />
       <AuthModel  open={authOpen} onClose={() => setAuthOpen(false)}/>
     </>
