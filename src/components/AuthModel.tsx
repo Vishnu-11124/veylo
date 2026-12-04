@@ -43,20 +43,50 @@ const AuthModel = ({ open, onClose }: AuthModelPropType) => {
   console.log("session:", data);
 
   const handleOtpChange = (index: number, value: string) => {
-    if (!/^[0-9]?$/.test(value) && value !== "") return; // Only allow digits
+    // Allow only numbers
+    if (!/^\d*$/.test(value)) return;
+
+    const digit = value.slice(-1);
+
     const updated = [...otp];
-    updated[index] = value;
+    updated[index] = digit;
     setOtp(updated);
 
-    if (value && index < otp.length - 1) {
-      const nextInput = document.getElementById(`otp-${index + 1}`);
-      nextInput?.focus();
+    // Automatically focus the next input
+    if (digit && index < otp.length - 1) {
+      document.getElementById(`otp-${index + 1}`)?.focus();
     }
+  };
 
-    if (value && index > 0) {
-      const prevInput = document.getElementById(`otp-${index - 1}`);
-      prevInput?.focus();
+  const handleOtpKeyDown = (
+    index: number,
+    e: React.KeyboardEvent<HTMLInputElement>,
+  ) => {
+    if (e.key === "Backspace" && !otp[index] && index > 0) {
+      document.getElementById(`otp-${index - 1}`)?.focus();
     }
+  };
+
+  const handleOtpPaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
+    e.preventDefault();
+
+    const pastedValue = e.clipboardData
+      .getData("text")
+      .replace(/\D/g, "")
+      .slice(0, 6);
+
+    if (!pastedValue) return;
+
+    const updated = Array(6).fill("");
+
+    pastedValue.split("").forEach((digit, index) => {
+      updated[index] = digit;
+    });
+
+    setOtp(updated);
+
+    const nextIndex = Math.min(pastedValue.length, 5);
+    document.getElementById(`otp-${nextIndex}`)?.focus();
   };
 
   // Add your authentication logic here
@@ -343,6 +373,8 @@ const AuthModel = ({ open, onClose }: AuthModelPropType) => {
                       value={digit}
                       maxLength={1}
                       onChange={(e) => handleOtpChange(i, e.target.value)}
+                      onKeyDown={(e) => handleOtpKeyDown(i, e)}
+                      onPaste={handleOtpPaste}
                       className="h-12 w-10 rounded-xl border border-white/10 bg-white/5 text-center text-xl font-bold text-white outline-none transition-all duration-200 focus:border-amber-400 focus:bg-amber-400/10 focus:ring-2 focus:ring-amber-400/20 sm:h-14 sm:w-12"
                     />
                   ))}
