@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { Lock, Mail, User, X } from "lucide-react";
 import { useForm } from "react-hook-form";
 import axios from "axios";
+import { signIn } from "next-auth/react";
 
 type AuthModelPropType = {
   open: boolean;
@@ -40,11 +41,20 @@ const AuthModel = ({ open, onClose }: AuthModelPropType) => {
   // Add your authentication logic here
   const submitUser = async (data: UserInfo) => {
     try {
-      const response = await axios.post("/api/auth/register", {
-        name: data.name,
-        email: data.email,
-        password: data.password,
-      });
+      if (state === "signIn") {
+        const response = await signIn("credentials", {
+          email: data.email,
+          password: data.password,
+          redirect: false,
+        });
+        console.log(response);
+      } else {
+        const response = await axios.post("/api/auth/register", {
+          name: data.name,
+          email: data.email,
+          password: data.password,
+        });
+      }
     } catch (error) {
       if (axios.isAxiosError(error)) {
         console.error("Registration failed:", error.response?.data);
