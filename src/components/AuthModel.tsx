@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { Lock, Mail, User, X } from "lucide-react";
+import { ArrowRight, Lock, Mail, User, X } from "lucide-react";
 import { useForm } from "react-hook-form";
 import axios from "axios";
 import { signIn, useSession } from "next-auth/react";
@@ -18,11 +18,12 @@ interface UserInfo {
   password: string;
 }
 
-type AuthModelStateType = "signIn" | "signUp";
+type AuthModelStateType = "signIn" | "signUp" | "otp";
 
 const AuthModel = ({ open, onClose }: AuthModelPropType) => {
-  const [state, setState] = useState<AuthModelStateType>("signIn");
+  const [state, setState] = useState<AuthModelStateType>("otp");
   const [submitError, setSubmitError] = useState("");
+  const [otp, setOtp] = useState(["", "", "", "", "", ""]);
 
   const {
     register,
@@ -38,8 +39,25 @@ const AuthModel = ({ open, onClose }: AuthModelPropType) => {
     shouldUnregister: false,
   });
 
-  const {data} = useSession()
-  console.log("session:", data)
+  const { data } = useSession();
+  console.log("session:", data);
+
+  const handleOtpChange = (index: number, value: string) => {
+    if (!/^[0-9]?$/.test(value) && value !== "") return; // Only allow digits
+    const updated = [...otp];
+    updated[index] = value;
+    setOtp(updated);
+
+    if (value && index < otp.length - 1) {
+      const nextInput = document.getElementById(`otp-${index + 1}`);
+      nextInput?.focus();
+    }
+
+    if (value && index > 0) {
+      const prevInput = document.getElementById(`otp-${index - 1}`);
+      prevInput?.focus();
+    }
+  };
 
   // Add your authentication logic here
   const submitUser = async (data: UserInfo) => {
@@ -57,6 +75,8 @@ const AuthModel = ({ open, onClose }: AuthModelPropType) => {
           email: data.email,
           password: data.password,
         });
+
+        setState("otp");
       }
     } catch (error) {
       if (axios.isAxiosError(error)) {
@@ -103,7 +123,6 @@ const AuthModel = ({ open, onClose }: AuthModelPropType) => {
             >
               <X size={20} />
             </button>
-
             {/* Header */}
             <div className="mb-8 text-center">
               <h1 className="text-3xl font-extrabold tracking-tight text-white">
@@ -120,124 +139,128 @@ const AuthModel = ({ open, onClose }: AuthModelPropType) => {
                   : "Join Veylo and find your perfect ride."}
               </p>
             </div>
+            {(state === "signIn" || state === "signUp") && (
+              <>
+                {/* Form */}
+                <form onSubmit={handleSubmit(submitUser)} className="space-y-5">
+                  {/* Name */}
+                  {state === "signUp" && (
+                    <div>
+                      <label className="mb-2 block text-sm font-medium text-gray-300">
+                        Full Name
+                      </label>
 
-            {/* Form */}
-            <form onSubmit={handleSubmit(submitUser)} className="space-y-5">
-              {/* Name */}
-              {state === "signUp" && (
-                <div>
-                  <label className="mb-2 block text-sm font-medium text-gray-300">
-                    Full Name
-                  </label>
+                      <div className="relative">
+                        <User
+                          size={18}
+                          className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"
+                        />
 
-                  <div className="relative">
-                    <User
-                      size={18}
-                      className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"
-                    />
+                        <input
+                          type="text"
+                          placeholder="Enter your name"
+                          autoComplete="name"
+                          {...register("name", {
+                            required: "Name is required",
+                            minLength: {
+                              value: 2,
+                              message:
+                                "Name must contain at least 2 characters",
+                            },
+                          })}
+                          className="w-full rounded-xl border border-white/10 bg-white/5 py-3 pl-11 pr-4 text-sm text-white outline-none transition-all placeholder:text-gray-500 focus:border-amber-500 focus:bg-white/[0.07]"
+                        />
+                      </div>
 
-                    <input
-                      type="text"
-                      placeholder="Enter your name"
-                      autoComplete="name"
-                      {...register("name", {
-                        required: "Name is required",
-                        minLength: {
-                          value: 2,
-                          message: "Name must contain at least 2 characters",
-                        },
-                      })}
-                      className="w-full rounded-xl border border-white/10 bg-white/5 py-3 pl-11 pr-4 text-sm text-white outline-none transition-all placeholder:text-gray-500 focus:border-amber-500 focus:bg-white/[0.07]"
-                    />
+                      {errors.name && (
+                        <p className="mt-1.5 text-xs text-red-400">
+                          {errors.name.message}
+                        </p>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Email */}
+                  <div>
+                    <label className="mb-2 block text-sm font-medium text-gray-300">
+                      Email Address
+                    </label>
+
+                    <div className="relative">
+                      <Mail
+                        size={18}
+                        className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"
+                      />
+
+                      <input
+                        type="email"
+                        placeholder="Enter your email"
+                        autoComplete="email"
+                        {...register("email", {
+                          required: "Email is required",
+                          pattern: {
+                            value:
+                              /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
+                            message: "Please enter a valid email address",
+                          },
+                        })}
+                        className="w-full rounded-xl border border-white/10 bg-white/5 py-3 pl-11 pr-4 text-sm text-white outline-none transition-all placeholder:text-gray-500 focus:border-amber-500 focus:bg-white/[0.07]"
+                      />
+                    </div>
+
+                    {errors.email && (
+                      <p className="mt-1.5 text-xs text-red-400">
+                        {errors.email.message}
+                      </p>
+                    )}
                   </div>
 
-                  {errors.name && (
-                    <p className="mt-1.5 text-xs text-red-400">
-                      {errors.name.message}
+                  {/* Password */}
+                  <div>
+                    <label className="mb-2 block text-sm font-medium text-gray-300">
+                      Password
+                    </label>
+
+                    <div className="relative">
+                      <Lock
+                        size={18}
+                        className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"
+                      />
+
+                      <input
+                        type="password"
+                        placeholder="Enter your password"
+                        autoComplete={
+                          state === "signIn"
+                            ? "current-password"
+                            : "new-password"
+                        }
+                        {...register("password", {
+                          required: "Password is required",
+                          minLength: {
+                            value: 6,
+                            message: "Password must be at least 6 characters",
+                          },
+                        })}
+                        className="w-full rounded-xl border border-white/10 bg-white/5 py-3 pl-11 pr-4 text-sm text-white outline-none transition-all placeholder:text-gray-500 focus:border-amber-500 focus:bg-white/[0.07]"
+                      />
+                    </div>
+
+                    {errors.password && (
+                      <p className="mt-1.5 text-xs text-red-400">
+                        {errors.password.message}
+                      </p>
+                    )}
+                  </div>
+
+                  {submitError && (
+                    <p className="mt-3 rounded-lg border border-red-500/20 bg-red-500/10 px-4 py-2 text-sm text-red-400">
+                      {submitError}
                     </p>
                   )}
-                </div>
-              )}
 
-              {/* Email */}
-              <div>
-                <label className="mb-2 block text-sm font-medium text-gray-300">
-                  Email Address
-                </label>
-
-                <div className="relative">
-                  <Mail
-                    size={18}
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"
-                  />
-
-                  <input
-                    type="email"
-                    placeholder="Enter your email"
-                    autoComplete="email"
-                    {...register("email", {
-                      required: "Email is required",
-                      pattern: {
-                        value:
-                          /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
-                        message: "Please enter a valid email address",
-                      },
-                    })}
-                    className="w-full rounded-xl border border-white/10 bg-white/5 py-3 pl-11 pr-4 text-sm text-white outline-none transition-all placeholder:text-gray-500 focus:border-amber-500 focus:bg-white/[0.07]"
-                  />
-                </div>
-
-                {errors.email && (
-                  <p className="mt-1.5 text-xs text-red-400">
-                    {errors.email.message}
-                  </p>
-                )}
-              </div>
-
-              {/* Password */}
-              <div>
-                <label className="mb-2 block text-sm font-medium text-gray-300">
-                  Password
-                </label>
-
-                <div className="relative">
-                  <Lock
-                    size={18}
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"
-                  />
-
-                  <input
-                    type="password"
-                    placeholder="Enter your password"
-                    autoComplete={
-                      state === "signIn" ? "current-password" : "new-password"
-                    }
-                    {...register("password", {
-                      required: "Password is required",
-                      minLength: {
-                        value: 6,
-                        message: "Password must be at least 6 characters",
-                      },
-                    })}
-                    className="w-full rounded-xl border border-white/10 bg-white/5 py-3 pl-11 pr-4 text-sm text-white outline-none transition-all placeholder:text-gray-500 focus:border-amber-500 focus:bg-white/[0.07]"
-                  />
-                </div>
-
-                {errors.password && (
-                  <p className="mt-1.5 text-xs text-red-400">
-                    {errors.password.message}
-                  </p>
-                )}
-              </div>
-
-              {submitError && (
-                <p className="mt-3 rounded-lg border border-red-500/20 bg-red-500/10 px-4 py-2 text-sm text-red-400">
-                  {submitError}
-                </p>
-              )}
-
-              {/* Forgot Password */}
-              {/* {state === "signIn" && (
+                  {/* Forgot Password */}
+                  {/* {state === "signIn" && (
                 <div className="flex justify-end">
                   <button
                     type="button"
@@ -248,38 +271,104 @@ const AuthModel = ({ open, onClose }: AuthModelPropType) => {
                 </div>
               )} */}
 
-              {/* Submit Button */}
-              <motion.button
-                type="submit"
-                whileHover={{ scale: 1.01 }}
-                whileTap={{ scale: 0.98 }}
-                className="w-full rounded-xl bg-amber-500 py-3.5 text-sm font-bold text-black shadow-lg shadow-amber-500/10 transition-colors hover:bg-amber-400"
+                  {/* Submit Button */}
+                  <motion.button
+                    type="submit"
+                    whileHover={{ scale: 1.01 }}
+                    whileTap={{ scale: 0.98 }}
+                    className="w-full rounded-xl bg-amber-500 py-3.5 text-sm font-bold text-black shadow-lg shadow-amber-500/10 transition-colors hover:bg-amber-400"
+                  >
+                    {state === "signIn" ? "Sign In" : "Send OTP"}
+                  </motion.button>
+                </form>
+
+                {/* Divider */}
+                <div className="my-6 flex items-center gap-4">
+                  <div className="h-px flex-1 bg-white/10" />
+                  <span className="text-xs text-gray-500">OR</span>
+                  <div className="h-px flex-1 bg-white/10" />
+                </div>
+
+                {/* Switch Auth Mode */}
+                <p className="text-center text-sm text-gray-400">
+                  {state === "signIn"
+                    ? "Don't have an account?"
+                    : "Already have an account?"}
+
+                  <button
+                    type="button"
+                    onClick={switchState}
+                    className="ml-1.5 font-semibold text-amber-500 transition-colors hover:text-amber-400"
+                  >
+                    {state === "signIn" ? "Sign Up" : "Sign In"}
+                  </button>
+                </p>
+              </>
+            )}
+
+            {state === "otp" && (
+              <motion.div
+                key="otp"
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
+                transition={{ duration: 0.3, ease: "easeOut" }}
+                className="w-full"
               >
-                {state === "signIn" ? "Sign In" : "Create Account"}
-              </motion.button>
-            </form>
+                {/* Header */}
+                <div className="mb-8 text-center">
+                  <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-amber-500/20 bg-amber-500/10">
+                    <Mail className="h-7 w-7 text-amber-400" />
+                  </div>
 
-            {/* Divider */}
-            <div className="my-6 flex items-center gap-4">
-              <div className="h-px flex-1 bg-white/10" />
-              <span className="text-xs text-gray-500">OR</span>
-              <div className="h-px flex-1 bg-white/10" />
-            </div>
+                  <h2 className="text-2xl font-bold tracking-tight text-white">
+                    Verify Your Email
+                  </h2>
 
-            {/* Switch Auth Mode */}
-            <p className="text-center text-sm text-gray-400">
-              {state === "signIn"
-                ? "Don't have an account?"
-                : "Already have an account?"}
+                  <p className="mx-auto mt-3 max-w-xs text-sm leading-relaxed text-gray-400">
+                    We've sent a verification code to your email address. Enter
+                    the 6-digit code below to continue.
+                  </p>
+                </div>
 
-              <button
-                type="button"
-                onClick={switchState}
-                className="ml-1.5 font-semibold text-amber-500 transition-colors hover:text-amber-400"
-              >
-                {state === "signIn" ? "Sign Up" : "Sign In"}
-              </button>
-            </p>
+                {/* OTP Inputs */}
+                <div className="mb-7 flex justify-center gap-2 sm:gap-3">
+                  {otp.map((digit, i) => (
+                    <input
+                      key={i}
+                      id={`otp-${i}`}
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      value={digit}
+                      maxLength={1}
+                      onChange={(e) => handleOtpChange(i, e.target.value)}
+                      className="h-12 w-10 rounded-xl border border-white/10 bg-white/5 text-center text-xl font-bold text-white outline-none transition-all duration-200 focus:border-amber-400 focus:bg-amber-400/10 focus:ring-2 focus:ring-amber-400/20 sm:h-14 sm:w-12"
+                    />
+                  ))}
+                </div>
+
+                {/* Verify Button */}
+                <button
+                  type="button"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-amber-500 px-6 py-3.5 text-sm font-bold text-black shadow-lg shadow-amber-500/10 transition-all duration-300 hover:bg-amber-400 active:scale-[0.98]"
+                >
+                  Verify & Create Account
+                  <ArrowRight size={18} />
+                </button>
+
+                {/* Resend OTP */}
+                <p className="mt-6 text-center text-sm text-gray-400">
+                  Didn't receive the code?{" "}
+                  <button
+                    type="button"
+                    className="font-semibold text-amber-400 transition-colors hover:text-amber-300"
+                  >
+                    Resend Code
+                  </button>
+                </p>
+              </motion.div>
+            )}
 
             {/* Footer */}
             <p className="mt-7 text-center text-[11px] leading-relaxed text-gray-500">
