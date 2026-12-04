@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { Lock, Mail, User, X } from "lucide-react";
 import { useForm } from "react-hook-form";
 import axios from "axios";
-import { signIn } from "next-auth/react";
+import { signIn, useSession } from "next-auth/react";
 
 type AuthModelPropType = {
   open: boolean;
@@ -37,6 +37,9 @@ const AuthModel = ({ open, onClose }: AuthModelPropType) => {
     },
     shouldUnregister: false,
   });
+
+  const {data} = useSession()
+  console.log("session:", data)
 
   // Add your authentication logic here
   const submitUser = async (data: UserInfo) => {
