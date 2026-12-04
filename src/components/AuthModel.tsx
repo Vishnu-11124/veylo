@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Lock, Mail, User, X } from "lucide-react";
 import { useForm } from "react-hook-form";
+import axios from "axios";
 
 type AuthModelPropType = {
   open: boolean;
@@ -20,6 +21,7 @@ type AuthModelStateType = "signIn" | "signUp";
 
 const AuthModel = ({ open, onClose }: AuthModelPropType) => {
   const [state, setState] = useState<AuthModelStateType>("signIn");
+  const [submitError, setSubmitError] = useState("");
 
   const {
     register,
@@ -36,8 +38,24 @@ const AuthModel = ({ open, onClose }: AuthModelPropType) => {
   });
 
   // Add your authentication logic here
-  const submitUser = (data: UserInfo) => {
-    console.log(data);
+  const submitUser = async (data: UserInfo) => {
+    try {
+      const response = await axios.post("/api/auth/register", {
+        name: data.name,
+        email: data.email,
+        password: data.password,
+      });
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        console.error("Registration failed:", error.response?.data);
+        setSubmitError(
+          error.response?.data.message ||
+            "An error occurred during registration.",
+        );
+      } else {
+        console.error(error);
+      }
+    }
   };
 
   const switchState = () => {
@@ -198,6 +216,12 @@ const AuthModel = ({ open, onClose }: AuthModelPropType) => {
                   </p>
                 )}
               </div>
+
+              {submitError && (
+                <p className="mt-3 rounded-lg border border-red-500/20 bg-red-500/10 px-4 py-2 text-sm text-red-400">
+                  {submitError}
+                </p>
+              )}
 
               {/* Forgot Password */}
               {/* {state === "signIn" && (
