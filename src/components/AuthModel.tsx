@@ -21,9 +21,10 @@ interface UserInfo {
 type AuthModelStateType = "signIn" | "signUp" | "otp";
 
 const AuthModel = ({ open, onClose }: AuthModelPropType) => {
-  const [state, setState] = useState<AuthModelStateType>("otp");
+  const [state, setState] = useState<AuthModelStateType>("signIn");
   const [submitError, setSubmitError] = useState("");
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
+  const [email, setEmail] = useState("");
 
   const {
     register,
@@ -106,6 +107,7 @@ const AuthModel = ({ open, onClose }: AuthModelPropType) => {
           password: data.password,
         });
 
+        setEmail(data.email);
         setState("otp");
       }
     } catch (error) {
@@ -119,6 +121,19 @@ const AuthModel = ({ open, onClose }: AuthModelPropType) => {
         console.error(error);
       }
     }
+  };
+
+  const verifyEmail = async () => {
+    try {
+      const response = await axios.post("/api/auth/verify-email", {
+        email,
+        otp: otp.join(""),
+      });
+      setState("signIn");
+      setOtp(["", "", "", "", "", ""]);
+      setEmail("");
+      console.log(response.data);
+    } catch (error) {}
   };
 
   const switchState = () => {
@@ -382,6 +397,7 @@ const AuthModel = ({ open, onClose }: AuthModelPropType) => {
 
                 {/* Verify Button */}
                 <button
+                  onClick={verifyEmail}
                   type="button"
                   className="flex w-full items-center justify-center gap-2 rounded-xl bg-amber-500 px-6 py-3.5 text-sm font-bold text-black shadow-lg shadow-amber-500/10 transition-all duration-300 hover:bg-amber-400 active:scale-[0.98]"
                 >
