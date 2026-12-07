@@ -1,6 +1,6 @@
 import mongoose, { Document, Schema } from "mongoose";
 
-interface UserSchemaInfo extends Document {
+export interface UserSchemaInfo extends Document {
   name: string;
   email: string;
   password?: string;
