@@ -5,7 +5,9 @@ import useGetMe from "./hooks/useGetMe";
 
 const InitUser = () => {
   const { status } = useSession();
+
   useGetMe(status === "authenticated");
+
   return null;
 };
 

@@ -41,7 +41,7 @@ const AuthModel = ({ open, onClose }: AuthModelPropType) => {
   });
 
   const { data } = useSession();
-  console.log("session:", data);
+  // console.log("session:", data);
 
   const handleOtpChange = (index: number, value: string) => {
     // Allow only numbers

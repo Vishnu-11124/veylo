@@ -8,7 +8,7 @@ const useGetMe = (enabled: boolean) => {
     if (!enabled) return;
     const getMe = async () => {
       const { data } = await axios.get("/api/user/myself");
-      console.log("data:", data);
+      console.log("user", data)
     };
     getMe();
   }, [enabled]);
