@@ -54,6 +54,16 @@ const VEHICLE_CATEGORIES = [
 const VehicleSlider = () => {
   const sliderRef = useRef<HTMLDivElement>(null);
   const [hovered, setHovered] = useState<number | null>(null);
+
+  const scrollCard = (dir: "left" | "right") => {
+    if (!sliderRef.current) return;
+
+    sliderRef.current?.scrollBy({
+      left: dir === "left" ? -300 : 300,
+      behavior: "smooth",
+    });
+  };
+
   return (
     <section className="overflow-hidden bg-[#0B0B0B] px-5 py-14 sm:px-8 sm:py-16 lg:px-10">
       <div className="mx-auto max-w-7xl">
@@ -104,9 +114,7 @@ const VehicleSlider = () => {
               type="button"
               whileHover={{ scale: 1.08 }}
               whileTap={{ scale: 0.9 }}
-              onClick={() =>
-                sliderRef.current?.scrollBy({ left: -240, behavior: "smooth" })
-              }
+              onClick={() => scrollCard("left")}
               aria-label="Previous vehicles"
               className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition-all duration-300 hover:border-amber-400 hover:bg-amber-400 hover:text-black"
             >
@@ -117,9 +125,7 @@ const VehicleSlider = () => {
               type="button"
               whileHover={{ scale: 1.08 }}
               whileTap={{ scale: 0.9 }}
-              onClick={() =>
-                sliderRef.current?.scrollBy({ left: 240, behavior: "smooth" })
-              }
+              onClick={() => scrollCard("right")}
               aria-label="Next vehicles"
               className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition-all duration-300 hover:border-amber-400 hover:bg-amber-400 hover:text-black"
             >
