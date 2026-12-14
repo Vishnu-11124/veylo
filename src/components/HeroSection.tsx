@@ -3,17 +3,26 @@
 import React from "react";
 import { motion } from "motion/react";
 import { Bike, Car, Truck, ArrowRight } from "lucide-react";
+import { useSelector } from "react-redux";
+import { RootState } from "@/redux/store";
+import { useRouter } from "next/navigation";
 
 type HeroSectionProps = {
   openAuth: () => void;
 };
 
-const HeroSection = ({openAuth}: HeroSectionProps) => {
+const HeroSection = ({ openAuth }: HeroSectionProps) => {
+  const { userData } = useSelector((state: RootState) => state.user);
+  const router = useRouter();
   const vehicles = [
     { icon: Bike, name: "Bikes" },
     { icon: Car, name: "Cars" },
     { icon: Truck, name: "Trucks" },
   ];
+
+  const handleBooking = () => {
+    userData ? router.push("/booking") : openAuth();
+  };
 
   return (
     <section className="relative h-screen w-full overflow-hidden">
@@ -76,7 +85,7 @@ const HeroSection = ({openAuth}: HeroSectionProps) => {
           transition={{ delay: 0.7, duration: 0.5 }}
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
-          onClick={openAuth}
+          onClick={handleBooking}
           className="mt-8 inline-flex items-center gap-2 rounded-full bg-amber-500 px-7 py-3 text-sm font-bold text-black shadow-lg shadow-amber-500/20 transition-colors hover:bg-amber-400 sm:px-8 sm:py-3.5 sm:text-base"
         >
           Book Your Vehicle
