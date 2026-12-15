@@ -99,7 +99,6 @@ const AuthModel = ({ open, onClose }: AuthModelPropType) => {
           password: data.password,
           redirect: false,
         });
-        console.log(response);
       } else {
         const response = await axios.post("/api/auth/register", {
           name: data.name,

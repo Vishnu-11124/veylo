@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Menu, X, LogOut, ChevronDown, Car, ChevronRight } from "lucide-react";
 import AuthModel from "./AuthModel";
 import { useDispatch, useSelector } from "react-redux";
@@ -14,6 +14,7 @@ import { setUserData } from "@/redux/userSlice";
 const Navbar = () => {
   const pathname = usePathname();
   const dispatch = useDispatch<AppDispatch>();
+  const router = useRouter();
   const { userData } = useSelector((state: RootState) => state.user);
 
   const [menuOpen, setMenuOpen] = useState(false);
@@ -118,7 +119,10 @@ const Navbar = () => {
                       {userData.role !== "partner" && (
                         <button
                           type="button"
-                          onClick={() => setProfileOpen(false)}
+                          onClick={() => {
+                            (setProfileOpen(false),
+                              router.push("/partner/onboarding/vehicle"));
+                          }}
                           className="group mt-2 flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-medium text-white/80 transition-all duration-200 hover:bg-amber-400/10 hover:text-amber-400"
                         >
                           <Car
@@ -254,6 +258,7 @@ const Navbar = () => {
                                   onClick={() => {
                                     setProfileOpen(false);
                                     setMenuOpen(false);
+                                    router.push("/partner/onboarding/vehicle");
                                   }}
                                   className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-white/80 transition-colors hover:bg-amber-400/10 hover:text-amber-400"
                                 >
