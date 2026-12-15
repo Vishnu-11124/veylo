@@ -6,53 +6,43 @@ const PUBLIC_APIS = ["/api/auth"];
 
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
-  if (
-    pathname.startsWith("/_next") ||
-    pathname.startsWith("/favicon.ico") ||
-    pathname.startsWith(".")
-  ) {
-    return NextResponse.next();
-  }
 
+  // Public routes
   if (PUBLIC_ROUTES.includes(pathname)) {
     return NextResponse.next();
   }
-  if (PUBLIC_APIS.includes(pathname)) {
+
+  // Public APIs
+  if (PUBLIC_APIS.some((api) => pathname.startsWith(api))) {
     return NextResponse.next();
   }
 
+  // Authentication
   const session = await auth();
 
-  if (!session) {
+  if (!session?.user) {
+    if (pathname.startsWith("/api")) {
+      return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+    }
+
     return NextResponse.redirect(new URL("/", req.url));
   }
 
-  const role = session.user?.role;
+  const role = session.user.role;
 
+  // Admin routes
   if (pathname.startsWith("/admin")) {
     if (role !== "admin") {
       return NextResponse.redirect(new URL("/", req.url));
     }
   }
 
+  // Partner routes
   if (pathname.startsWith("/partner")) {
-    if (pathname.startsWith("/partner/onboarding")) {
-      return NextResponse.next();
-    }
+    const isOnboarding = pathname.startsWith("/partner/onboarding");
 
-    if (role !== "partner") {
+    if (!isOnboarding && role !== "partner") {
       return NextResponse.redirect(new URL("/", req.url));
-    }
-  }
-
-  if (pathname.startsWith("/api")) {
-    if (!session.user) {
-      return Response.json(
-        {
-          message: " Unauthorized",
-        },
-        { status: 401 },
-      );
     }
   }
 
