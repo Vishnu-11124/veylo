@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 
 type VehicleType = "bike" | "car" | "loading" | "truck" | "auto";
 
-interface VehicleInfo {
+interface IVehicle {
   owner: mongoose.Types.ObjectId;
   type: VehicleType;
   vehicleModel: string;
@@ -18,7 +18,7 @@ interface VehicleInfo {
   updatedAt: Date;
 }
 
-const vehicleSchema = new mongoose.Schema<VehicleInfo>(
+const vehicleSchema = new mongoose.Schema<IVehicle>(
   {
     owner: {
       type: mongoose.Schema.Types.ObjectId,
