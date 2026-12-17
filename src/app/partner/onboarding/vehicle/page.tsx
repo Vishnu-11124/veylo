@@ -88,10 +88,10 @@ const VehicleOnboarding = () => {
                     whileHover={{ y: -2 }}
                     whileTap={{ scale: 0.97 }}
                     onClick={() => setVehicleType(v.id)}
-                    className={`relative flex min-h-[88px] cursor-pointer flex-col items-center justify-center rounded-lg border px-1.5 py-2 text-center transition-all duration-200 ${
+                    className={`relative flex min-h-22 cursor-pointer flex-col items-center justify-center rounded-lg border px-1.5 py-2 text-center transition-all duration-200 ${
                       active
                         ? "border-amber-400 bg-amber-400/10"
-                        : "border-white/10 bg-white/[0.02] hover:border-white/30"
+                        : "border-white/10 bg-white/2 hover:border-white/30"
                     }`}
                   >
                     {active && (
