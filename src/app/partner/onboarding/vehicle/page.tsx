@@ -1,5 +1,5 @@
 "use client";
-import { ArrowLeft, Bike, Car, Package, Truck } from "lucide-react";
+import { ArrowLeft, ArrowRight, Bike, Car, Package, Truck } from "lucide-react";
 import { motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -16,53 +16,176 @@ const VehicleOnboarding = () => {
   const router = useRouter();
 
   const [vehicleType, setVehicleType] = useState("");
+  const [vehicleNumber, setVehicleNumber] = useState("");
+  const [vehicleModel, setVehicleModel] = useState("");
 
   return (
-    <div>
+    <div className="flex min-h-screen items-center justify-center bg-[#0B0B0B] px-4 py-8 sm:px-6">
       <motion.div
-        initial={{ opacity: 0, y: 30 }}
+        initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
+        className="mx-auto w-full max-w-md"
       >
-        <div className="relative">
-          <button onClick={() => router.back()} className="absolute">
-            <ArrowLeft size={18} />
+        {/* Header */}
+        <div className="mb-4">
+          <button
+            type="button"
+            onClick={() => router.back()}
+            className="mb-3 flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-white/5 text-gray-300 transition-all hover:border-amber-400 hover:bg-amber-400 hover:text-black"
+          >
+            <ArrowLeft size={16} />
           </button>
-          <p className="text-sm">Step 1 of 3</p>
-          <h1 className="text-2xl">Vehicle Details</h1>
-          <p className="text-sm">Add your vehicle information</p>
+
+          {/* Progress */}
+          <div className="mb-3">
+            <div className="mb-2 flex items-center justify-between">
+              <span className="text-[9px] font-semibold uppercase tracking-widest text-amber-400">
+                Partner Registration
+              </span>
+              <span className="text-[9px] font-medium text-gray-400">
+                Step 1 of 3
+              </span>
+            </div>
+
+            <div className="flex gap-1.5">
+              <div className="h-1 flex-1 rounded-full bg-amber-400" />
+              <div className="h-1 flex-1 rounded-full bg-white/10" />
+              <div className="h-1 flex-1 rounded-full bg-white/10" />
+            </div>
+          </div>
+
+          <h1 className="text-xl font-extrabold tracking-tight text-white sm:text-2xl">
+            Vehicle <span className="text-amber-400">Details</span>
+          </h1>
+
+          <p className="mt-1 text-[11px] text-gray-400">
+            Add your vehicle information to get started.
+          </p>
         </div>
 
-        {/* form */}
-        <div>
-          {/* vehicl types */}
-          <div>
-            <p className="text-sm">Vehicle Type</p>
-            <div>
-              {VEHICLES.map((v, i) => {
+        {/* Form Card */}
+        <div className="rounded-xl border border-white/10 bg-[#111111] p-3.5 shadow-2xl sm:p-4">
+          {/* Vehicle Types */}
+          <div className="mb-4">
+            <div className="mb-2.5">
+              <h2 className="text-[11px] font-bold text-white">
+                Select Vehicle Type
+              </h2>
+              <p className="mt-1 text-[9px] text-gray-500">
+                Choose your vehicle category.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2">
+              {VEHICLES.map((v) => {
                 const Icon = v.icon;
                 const active = vehicleType === v.id;
+
                 return (
                   <motion.div
                     key={v.id}
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.96 }}
+                    whileHover={{ y: -2 }}
+                    whileTap={{ scale: 0.97 }}
                     onClick={() => setVehicleType(v.id)}
+                    className={`relative flex min-h-[88px] cursor-pointer flex-col items-center justify-center rounded-lg border px-1.5 py-2 text-center transition-all duration-200 ${
+                      active
+                        ? "border-amber-400 bg-amber-400/10"
+                        : "border-white/10 bg-white/[0.02] hover:border-white/30"
+                    }`}
                   >
-                    <div>
-                      <Icon />
+                    {active && (
+                      <div className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-amber-400" />
+                    )}
+
+                    <div
+                      className={`mb-1.5 flex h-7 w-7 items-center justify-center rounded-md ${
+                        active
+                          ? "bg-amber-400 text-black"
+                          : "bg-white/5 text-gray-400"
+                      }`}
+                    >
+                      <Icon size={16} strokeWidth={1.7} />
                     </div>
-                    <div>
+
+                    <h3
+                      className={`text-[10px] font-bold ${
+                        active ? "text-amber-400" : "text-white"
+                      }`}
+                    >
                       {v.label}
-                    </div>
-                    <p>{v.desc}</p>
+                    </h3>
+
+                    <p className="mt-0.5 text-[8px] leading-tight text-gray-500">
+                      {v.desc}
+                    </p>
                   </motion.div>
                 );
               })}
             </div>
           </div>
-          
+
+          {/* Divider */}
+          <div className="mb-3 h-px bg-white/10" />
+
+          {/* Vehicle Information */}
+          <div className="space-y-3">
+            <div>
+              <label
+                htmlFor="vn"
+                className="mb-1.5 block text-[11px] font-semibold text-gray-200"
+              >
+                Vehicle Number
+              </label>
+
+              <input
+                value={vehicleNumber}
+                onChange={(e) => setVehicleNumber(e.target.value)}
+                type="text"
+                id="vn"
+                placeholder="KL23CD5678"
+                className="w-full rounded-lg border border-white/10 bg-[#0B0B0B] px-3 py-2 text-xs text-white outline-none transition-all placeholder:text-gray-600 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/10"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="vm"
+                className="mb-1.5 block text-[11px] font-semibold text-gray-200"
+              >
+                Vehicle Model
+              </label>
+
+              <input
+                value={vehicleModel}
+                onChange={(e) => setVehicleModel(e.target.value)}
+                type="text"
+                id="vm"
+                placeholder="e.g. Tata Ace"
+                className="w-full rounded-lg border border-white/10 bg-[#0B0B0B] px-3 py-2 text-xs text-white outline-none transition-all placeholder:text-gray-600 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/10"
+              />
+            </div>
+          </div>
+
+          {/* Continue Button */}
+          <div className="mt-4">
+            <motion.button
+              type="button"
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.97 }}
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-amber-400 py-2.5 text-xs font-bold text-black shadow-lg shadow-amber-400/10 transition-colors hover:bg-amber-300"
+            >
+              Continue
+              <ArrowRight size={14} />
+            </motion.button>
+          </div>
         </div>
+
+        {/* Footer Note */}
+        <p className="mt-3 text-center text-[9px] text-gray-600">
+          Secure partner registration powered by{" "}
+          <span className="font-semibold text-gray-400">Veylo.</span>
+        </p>
       </motion.div>
     </div>
   );
