@@ -1,26 +1,27 @@
 import { auth } from "@/auth";
 import connectDB from "@/lib/db";
-import User from "@/models/user.model";
 import Vehicle from "@/models/vehicle.model";
 
-const VEHICLE_REGEX = /^[A_Z]{2}[0-9]{1,2}[A-Z]{0,2}[0-9]{4}$/;
+const VEHICLE_REGEX = /^[A-Z]{2}\d{1,2}[A-Z]{1,3}\d{4}$/;
+
+const VEHICLE_TYPES = ["bike", "car", "loading", "truck", "auto"];
 
 export const POST = async (req: Request) => {
   try {
-    await connectDB();
+    // Authentication
     const session = await auth();
-    if (!session || !session?.user) {
-      return Response.json({ message: "Unauthorized" }, { status: 400 });
+
+    if (!session?.user?.id) {
+      return Response.json({ message: "Unauthorized" }, { status: 401 });
     }
 
-    const user = await User.findOne({ email: session.user?.email }).select(
-      "-password",
-    );
-    if (!user) {
-      return Response.json({ message: "User not found" }, { status: 404 });
-    }
+    // Database connection
+    await connectDB();
 
+    // Request body
     const { type, number, vehicleModel } = await req.json();
+
+    // Required fields
     if (!type || !number || !vehicleModel) {
       return Response.json(
         { message: "Missing required details" },
@@ -28,42 +29,57 @@ export const POST = async (req: Request) => {
       );
     }
 
-    if (!VEHICLE_REGEX.test(number)) {
+    // Vehicle type validation
+    if (!VEHICLE_TYPES.includes(type)) {
+      return Response.json(
+        { message: "Invalid vehicle type" },
+        { status: 400 },
+      );
+    }
+
+    // Normalize values
+    const vehicleNumber = number.trim().toUpperCase();
+    const model = vehicleModel.trim();
+
+    // Vehicle number validation
+    if (!VEHICLE_REGEX.test(vehicleNumber)) {
       return Response.json(
         { message: "Invalid vehicle number format" },
         { status: 400 },
       );
     }
 
-    const vehicleNumber = number.trim().toUpperCase();
-    const duplicate = await Vehicle.findOne({ number: vehicleNumber });
+    // Duplicate check
+    const duplicate = await Vehicle.findOne({
+      number: vehicleNumber,
+    });
 
     if (duplicate) {
       return Response.json(
-        { message: "Vehicle number already exist" },
-        { status: 400 },
+        { message: "Vehicle number already exists" },
+        { status: 409 },
       );
     }
 
-    let vehicle = await Vehicle.findOne({ owner: session.user.id });
+    // Create vehicle
+    const vehicle = await Vehicle.create({
+      owner: session.user.id,
+      type,
+      number: vehicleNumber,
+      vehicleModel: model,
+    });
 
-    if (vehicle) {
-      ((vehicle.type = type),
-        (vehicle.number = vehicleNumber),
-        (vehicle.vehicleModel = vehicleModel),
-        (vehicle.status = "pending"));
+    return Response.json(
+      {
+        success: true,
+        message: "Vehicle registered successfully",
+        vehicle,
+      },
+      { status: 201 },
+    );
+  } catch (error) {
+    console.error("Vehicle registration error:", error);
 
-      await vehicle.save();
-
-      return Response.json(vehicle, { status: 200 });
-    } else {
-      vehicle = await Vehicle.create({
-        type,
-        number: vehicleNumber,
-        vehicleModel,
-      });
-
-      return Response.json(vehicle, { status: 201 });
-    }
-  } catch (error) {}
+    return Response.json({ message: "Internal server error" }, { status: 500 });
+  }
 };
