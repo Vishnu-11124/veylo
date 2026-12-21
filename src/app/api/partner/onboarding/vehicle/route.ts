@@ -2,6 +2,7 @@ import { auth } from "@/auth";
 import connectDB from "@/lib/db";
 import User from "@/models/user.model";
 import Vehicle from "@/models/vehicle.model";
+import { NextRequest } from "next/server";
 
 const VEHICLE_REGEX = /^[A-Z]{2}\d{1,2}[A-Z]{1,3}\d{4}$/;
 
@@ -100,6 +101,39 @@ export const POST = async (req: Request) => {
     );
   } catch (error: unknown) {
     console.error("Vehicle registration error:", error);
+
+    return Response.json({ message: "Internal server error" }, { status: 500 });
+  }
+};
+
+export const GET = async () => {
+  try {
+    const session = await auth();
+
+    if (!session?.user?.id) {
+      return Response.json({ message: "Unauthorized" }, { status: 401 });
+    }
+
+    await connectDB();
+
+    const vehicles = await Vehicle.findOne({
+      owner: session.user.id,
+    });
+
+    if (vehicles.length === 0) {
+      return Response.json({ message: "No vehicles found" }, { status: 404 });
+    }
+
+    return Response.json(
+      {
+        success: true,
+        message: "Vehicle details fetched successfully",
+        vehicles,
+      },
+      { status: 200 },
+    );
+  } catch (error) {
+    console.error("Vehicle fetching error:", error);
 
     return Response.json({ message: "Internal server error" }, { status: 500 });
   }
