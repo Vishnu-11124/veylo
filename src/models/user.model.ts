@@ -8,6 +8,7 @@ export interface IUser extends Document {
   otp?: string;
   otpExpiresAt?: Date;
   role: "user" | "partner" | "admin";
+  partnerOnBoardingSteps: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -46,13 +47,18 @@ const userSchema = new Schema<IUser>(
       default: "user",
       enum: ["user", "partner", "admin"],
     },
+    partnerOnBoardingSteps: {
+      type: Number,
+      min: 0,
+      max: 8,
+      default: 0,
+    },
   },
   {
     timestamps: true,
   },
 );
 
-const User =
-  mongoose.models.User || mongoose.model<IUser>("User", userSchema);
+const User = mongoose.models.User || mongoose.model<IUser>("User", userSchema);
 
 export default User;

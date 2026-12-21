@@ -1,5 +1,6 @@
 import { auth } from "@/auth";
 import connectDB from "@/lib/db";
+import User from "@/models/user.model";
 import Vehicle from "@/models/vehicle.model";
 
 const VEHICLE_REGEX = /^[A-Z]{2}\d{1,2}[A-Z]{1,3}\d{4}$/;
@@ -15,16 +16,22 @@ export const POST = async (req: Request) => {
       return Response.json({ message: "Unauthorized" }, { status: 401 });
     }
 
-    // Database connection
     await connectDB();
 
     // Request body
     const { type, number, vehicleModel } = await req.json();
 
-    // Required fields
-    if (!type || !number || !vehicleModel) {
+    // Input validation
+    if (
+      typeof type !== "string" ||
+      typeof number !== "string" ||
+      typeof vehicleModel !== "string" ||
+      !type ||
+      !number.trim() ||
+      !vehicleModel.trim()
+    ) {
       return Response.json(
-        { message: "Missing required details" },
+        { message: "Missing or invalid required details" },
         { status: 400 },
       );
     }
@@ -35,6 +42,13 @@ export const POST = async (req: Request) => {
         { message: "Invalid vehicle type" },
         { status: 400 },
       );
+    }
+
+    // Find user
+    const user = await User.findById(session.user.id);
+
+    if (!user) {
+      return Response.json({ message: "User not found" }, { status: 404 });
     }
 
     // Normalize values
@@ -63,21 +77,28 @@ export const POST = async (req: Request) => {
 
     // Create vehicle
     const vehicle = await Vehicle.create({
-      owner: session.user.id,
+      owner: user._id,
       type,
       number: vehicleNumber,
       vehicleModel: model,
     });
+
+    // Update onboarding progress
+    if (user.partnerOnBoardingSteps < 1) {
+      user.partnerOnBoardingSteps = 1;
+      await user.save();
+    }
 
     return Response.json(
       {
         success: true,
         message: "Vehicle registered successfully",
         vehicle,
+        partnerOnBoardingSteps: user.partnerOnBoardingSteps,
       },
       { status: 201 },
     );
-  } catch (error) {
+  } catch (error: unknown) {
     console.error("Vehicle registration error:", error);
 
     return Response.json({ message: "Internal server error" }, { status: 500 });
