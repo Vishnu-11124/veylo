@@ -9,6 +9,7 @@ export interface IUser extends Document {
   otpExpiresAt?: Date;
   role: "user" | "partner" | "admin";
   partnerOnBoardingSteps: number;
+  mobileNumber?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -52,6 +53,9 @@ const userSchema = new Schema<IUser>(
       min: 0,
       max: 8,
       default: 0,
+    },
+    mobileNumber: {
+      type: String,
     },
   },
   {
