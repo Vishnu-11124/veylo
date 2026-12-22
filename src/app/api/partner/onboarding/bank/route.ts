@@ -62,3 +62,40 @@ export const POST = async (req: NextRequest) => {
     );
   }
 };
+
+export const GET = async (req: NextRequest) => {
+  try {
+    const session = await auth();
+
+    if (!session?.user?.id) {
+      return Response.json({ message: "Unauthorized" }, { status: 401 });
+    }
+
+    await connectDB();
+
+    const user = await User.findById(session.user.id);
+
+    if (!user) {
+      return Response.json({ message: "User not found" }, { status: 404 });
+    }
+
+    const partnerData = await PartnerBank.findOne({ owner: user._id });
+
+    if (!partnerData) {
+      return Response.json(
+        { message: "Partner bank details not found" },
+        { status: 400 },
+      );
+    }
+
+    return Response.json(
+      { message: "Partner bank details fetched successfully", partnerData },
+      { status: 200 },
+    );
+  } catch (error) {
+    return Response.json(
+      { message: "Partner bank details fetch error..." },
+      { status: 500 },
+    );
+  }
+};
