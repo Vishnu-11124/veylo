@@ -1,5 +1,15 @@
 "use client";
-import { ArrowLeft, ArrowRight, Bike, Car, Package, Truck } from "lucide-react";
+import axios from "axios";
+import {
+  AlertCircle,
+  ArrowLeft,
+  ArrowRight,
+  Bike,
+  Car,
+  Loader2,
+  Package,
+  Truck,
+} from "lucide-react";
 import { motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -18,6 +28,29 @@ const VehicleOnboarding = () => {
   const [vehicleType, setVehicleType] = useState("");
   const [vehicleNumber, setVehicleNumber] = useState("");
   const [vehicleModel, setVehicleModel] = useState("");
+  const [errors, setErrors] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const handleVehicle = async () => {
+    setErrors("");
+    try {
+      setLoading(true);
+      const { data } = await axios.post("/api/partner/onboarding/vehicle", {
+        type: vehicleType,
+        number: vehicleNumber,
+        vehicleModel,
+      });
+
+      if (data?.success) {
+        router.push("/partner/onboarding/documents");
+        setLoading(false);
+      }
+      // console.log("Vehicle data", data);
+    } catch (error: any) {
+      setErrors(error?.response?.data?.message ?? "Something went wrong!");
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-[#0B0B0B] px-4 py-8 sm:px-6">
@@ -140,7 +173,9 @@ const VehicleOnboarding = () => {
 
               <input
                 value={vehicleNumber}
-                onChange={(e) => setVehicleNumber(e.target.value)}
+                onChange={(e) =>
+                  setVehicleNumber(e.target.value.toLocaleUpperCase())
+                }
                 type="text"
                 id="vn"
                 placeholder="KL23CD5678"
@@ -167,16 +202,41 @@ const VehicleOnboarding = () => {
             </div>
           </div>
 
+          {errors && (
+            <motion.div
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="m-3 flex items-start gap-2.5 rounded-lg border border-red-500/20 bg-red-500/6 px-3 py-2.5"
+            >
+              <AlertCircle size={15} className="mt-0.5 shrink-0 text-red-400" />
+
+              <p className="text-[11px] leading-relaxed text-red-300">
+                {errors}
+              </p>
+            </motion.div>
+          )}
+
           {/* Continue Button */}
           <div className="mt-4">
             <motion.button
+              onClick={handleVehicle}
               type="button"
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.97 }}
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-amber-400 py-2.5 text-xs font-bold text-black shadow-lg shadow-amber-400/10 transition-colors hover:bg-amber-300"
+              disabled={loading}
+              whileHover={!loading ? { scale: 1.02 } : {}}
+              whileTap={!loading ? { scale: 0.97 } : {}}
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-amber-400 py-2.5 text-xs font-bold text-black shadow-lg shadow-amber-400/10 transition-colors hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-amber-400"
             >
-              Continue
-              <ArrowRight size={14} />
+              {loading ? (
+                <>
+                  <Loader2 size={14} className="animate-spin" />
+                  Please wait...
+                </>
+              ) : (
+                <>
+                  Continue
+                  <ArrowRight size={14} />
+                </>
+              )}
             </motion.button>
           </div>
         </div>
