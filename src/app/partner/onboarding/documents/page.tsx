@@ -10,9 +10,23 @@ import {
 } from "lucide-react";
 import { motion } from "motion/react";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
+
+type Tdocs = "aadhar" | "license" | "rc";
 
 const Documents = () => {
   const router = useRouter();
+
+  const [docs, setDocs] = useState<Record<Tdocs, File | null>>({
+    aadhar: null,
+    license: null,
+    rc: null,
+  });
+
+  const handleImage = (doc: Tdocs, file: File | null) => {
+    if (!file) return;
+    setDocs((p) => ({ ...p, [doc]: file }));
+  };
 
   return (
     <div className="flex min-h-dvh items-center justify-center bg-[#0B0B0B] px-4 py-8 sm:px-6">
@@ -91,7 +105,14 @@ const Documents = () => {
                 <UploadCloud size={14} className="text-amber-400" />
               </div>
 
-              <input type="file" accept="image/*,.pdf" className="hidden" />
+              <input
+                onChange={(e) =>
+                  handleImage("aadhar", e.target?.files?.[0] || null)
+                }
+                type="file"
+                accept="image/*,.pdf"
+                className="hidden"
+              />
             </motion.label>
           </div>
 
@@ -125,7 +146,14 @@ const Documents = () => {
                 <UploadCloud size={14} className="text-amber-400" />
               </div>
 
-              <input type="file" accept="image/*,.pdf" className="hidden" />
+              <input
+                onChange={(e) =>
+                  handleImage("license", e.target?.files?.[0] || null)
+                }
+                type="file"
+                accept="image/*,.pdf"
+                className="hidden"
+              />
             </motion.label>
           </div>
 
@@ -157,7 +185,14 @@ const Documents = () => {
                 <UploadCloud size={14} className="text-amber-400" />
               </div>
 
-              <input type="file" accept="image/*,.pdf" className="hidden" />
+              <input
+                onChange={(e) =>
+                  handleImage("rc", e.target?.files?.[0] || null)
+                }
+                type="file"
+                accept="image/*,.pdf"
+                className="hidden"
+              />
             </motion.label>
           </div>
 
