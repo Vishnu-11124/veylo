@@ -22,10 +22,18 @@ const Documents = () => {
     license: null,
     rc: null,
   });
+  const [errors, setErrors] = useState("");
 
   const handleImage = (doc: Tdocs, file: File | null) => {
     if (!file) return;
     setDocs((p) => ({ ...p, [doc]: file }));
+  };
+
+  const handleDocuments = async () => {
+    try {
+    } catch (error: any) {
+      setErrors(error?.response?.data?.message ?? "Something went wrong!");
+    }
   };
 
   return (
@@ -207,6 +215,7 @@ const Documents = () => {
 
           {/* Continue */}
           <motion.button
+            onClick={handleDocuments}
             type="button"
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.97 }}
