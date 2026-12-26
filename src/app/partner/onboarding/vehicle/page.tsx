@@ -33,23 +33,29 @@ const VehicleOnboarding = () => {
 
   const handleVehicle = async () => {
     setErrors("");
+
+    if (!vehicleType || !vehicleNumber.trim() || !vehicleModel.trim()) {
+      setErrors("Please fill in all vehicle details");
+      return;
+    }
+
     try {
       setLoading(true);
+
       const { data } = await axios.post("/api/partner/onboarding/vehicle", {
         type: vehicleType,
-        number: vehicleNumber,
-        vehicleModel,
+        number: vehicleNumber.trim(),
+        vehicleModel: vehicleModel.trim(),
       });
 
       if (data?.success) {
         router.push("/partner/onboarding/documents");
-        setLoading(false);
       } else {
-        setLoading(false);
+        setErrors(data?.message ?? "Vehicle registration failed");
       }
-      // console.log("Vehicle data", data);
     } catch (error: any) {
       setErrors(error?.response?.data?.message ?? "Something went wrong!");
+    } finally {
       setLoading(false);
     }
   };

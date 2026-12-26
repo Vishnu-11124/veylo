@@ -34,33 +34,35 @@ const Documents = () => {
   };
 
   const handleDocuments = async () => {
-    setLoading(true);
     setErrors("");
-    try {
-      const formdata = new FormData();
-      if (!docs.aadhar || !docs.license || !docs.rc) {
-        setErrors("All documents are required");
-        setLoading(false);
-        return null;
-      }
 
-      formdata.append("aadhar", docs.aadhar);
-      formdata.append("license", docs.license);
-      formdata.append("rc", docs.rc);
+    if (!docs.aadhar || !docs.license || !docs.rc) {
+      setErrors("All documents are required");
+      return;
+    }
+
+    try {
+      setLoading(true);
+
+      const formData = new FormData();
+
+      formData.append("aadhar", docs.aadhar);
+      formData.append("license", docs.license);
+      formData.append("rc", docs.rc);
 
       const { data } = await axios.post(
         "/api/partner/onboarding/documents",
-        formdata,
+        formData,
       );
 
       if (data?.success) {
         router.push("/partner/onboarding/bank");
-        setLoading(false);
       } else {
-        setLoading(false);
+        setErrors(data?.message ?? "Document upload failed");
       }
     } catch (error: any) {
       setErrors(error?.response?.data?.message ?? "Something went wrong!");
+    } finally {
       setLoading(false);
     }
   };
