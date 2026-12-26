@@ -106,7 +106,7 @@ export const POST = async (req: NextRequest) => {
     };
 
     // 7. Create or update partner documents
-    await PartnerDocs.findOneAndUpdate(
+    let documentsDetails = await PartnerDocs.findOneAndUpdate(
       { owner: user._id },
       { $set: updatePayload },
       {
@@ -127,6 +127,7 @@ export const POST = async (req: NextRequest) => {
     return Response.json(
       {
         success: true,
+        documentsDetails,
         message: "Partner documents uploaded successfully",
         onboardingStep: user.partnerOnBoardingSteps,
         status: "pending",

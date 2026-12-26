@@ -44,6 +44,8 @@ const VehicleOnboarding = () => {
       if (data?.success) {
         router.push("/partner/onboarding/documents");
         setLoading(false);
+      } else {
+        setLoading(false);
       }
       // console.log("Vehicle data", data);
     } catch (error: any) {

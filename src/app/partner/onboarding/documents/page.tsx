@@ -1,10 +1,13 @@
 "use client";
+import axios from "axios";
 import {
+  AlertCircle,
   ArrowLeft,
   ArrowRight,
   CreditCard,
   FileCheck,
   FileText,
+  Loader2,
   ShieldCheck,
   UploadCloud,
 } from "lucide-react";
@@ -23,6 +26,7 @@ const Documents = () => {
     rc: null,
   });
   const [errors, setErrors] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const handleImage = (doc: Tdocs, file: File | null) => {
     if (!file) return;
@@ -30,9 +34,34 @@ const Documents = () => {
   };
 
   const handleDocuments = async () => {
+    setLoading(true);
+    setErrors("");
     try {
+      const formdata = new FormData();
+      if (!docs.aadhar || !docs.license || !docs.rc) {
+        setErrors("All documents are required");
+        setLoading(false);
+        return null;
+      }
+
+      formdata.append("aadhar", docs.aadhar);
+      formdata.append("license", docs.license);
+      formdata.append("rc", docs.rc);
+
+      const { data } = await axios.post(
+        "/api/partner/onboarding/documents",
+        formdata,
+      );
+
+      if (data?.success) {
+        router.push("/partner/onboarding/bank");
+        setLoading(false);
+      } else {
+        setLoading(false);
+      }
     } catch (error: any) {
       setErrors(error?.response?.data?.message ?? "Something went wrong!");
+      setLoading(false);
     }
   };
 
@@ -204,6 +233,20 @@ const Documents = () => {
             </motion.label>
           </div>
 
+          {errors && (
+            <motion.div
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="m-3 flex items-start gap-2.5 rounded-lg border border-red-500/20 bg-red-500/6 px-3 py-2.5"
+            >
+              <AlertCircle size={15} className="mt-0.5 shrink-0 text-red-400" />
+
+              <p className="text-[11px] leading-relaxed text-red-300">
+                {errors}
+              </p>
+            </motion.div>
+          )}
+
           {/* Security Notice */}
           <div className="flex items-start gap-2 rounded-lg border border-amber-400/10 bg-amber-400/4 p-2.5">
             <ShieldCheck size={15} className="mt-0.5 shrink-0 text-amber-400" />
@@ -214,16 +257,28 @@ const Documents = () => {
           </div>
 
           {/* Continue */}
-          <motion.button
-            onClick={handleDocuments}
-            type="button"
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.97 }}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-amber-400 py-2.5 text-xs font-bold text-black shadow-lg shadow-amber-400/10 transition-colors hover:bg-amber-300"
-          >
-            Continue
-            <ArrowRight size={14} />
-          </motion.button>
+          <div className="mt-4">
+            <motion.button
+              onClick={handleDocuments}
+              type="button"
+              disabled={loading}
+              whileHover={!loading ? { scale: 1.02 } : {}}
+              whileTap={!loading ? { scale: 0.97 } : {}}
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-amber-400 py-2.5 text-xs font-bold text-black shadow-lg shadow-amber-400/10 transition-colors hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-amber-400"
+            >
+              {loading ? (
+                <>
+                  <Loader2 size={14} className="animate-spin" />
+                  Please wait...
+                </>
+              ) : (
+                <>
+                  Continue
+                  <ArrowRight size={14} />
+                </>
+              )}
+            </motion.button>
+          </div>
         </div>
 
         {/* Footer */}
