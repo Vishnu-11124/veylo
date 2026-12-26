@@ -11,9 +11,17 @@ import {
 } from "lucide-react";
 import { motion } from "motion/react";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 const BankDetails = () => {
   const router = useRouter();
+
+  const [accountHolder, setAccountHolder] = useState("");
+  const [accountNumber, setAccountNumber] = useState("");
+  const [ifsc, setIfsc] = useState("");
+  const [upi, setUpi] = useState("");
+  const [mobileNumber, setMobileNumber] = useState("");
+
   return (
     <div className="flex min-h-dvh items-center justify-center bg-[#0B0B0B] px-4 py-8 sm:px-6">
       <motion.div
@@ -83,6 +91,8 @@ const BankDetails = () => {
               <div className="flex items-center gap-2.5 rounded-lg border border-white/10 bg-[#0B0B0B] px-3 transition-all focus-within:border-amber-400 focus-within:ring-2 focus-within:ring-amber-400/10">
                 <BadgeCheck size={15} className="shrink-0 text-amber-400" />
                 <input
+                  value={accountHolder}
+                  onChange={(e) => setAccountHolder(e.target.value)}
                   type="text"
                   id="accountHolder"
                   placeholder="As per bank records"
@@ -103,6 +113,8 @@ const BankDetails = () => {
               <div className="flex items-center gap-2.5 rounded-lg border border-white/10 bg-[#0B0B0B] px-3 transition-all focus-within:border-amber-400 focus-within:ring-2 focus-within:ring-amber-400/10">
                 <CreditCard size={15} className="shrink-0 text-amber-400" />
                 <input
+                  value={accountNumber}
+                  onChange={(e) => setAccountNumber(e.target.value)}
                   type="text"
                   inputMode="numeric"
                   id="accountNumber"
@@ -124,6 +136,8 @@ const BankDetails = () => {
               <div className="flex items-center gap-2.5 rounded-lg border border-white/10 bg-[#0B0B0B] px-3 transition-all focus-within:border-amber-400 focus-within:ring-2 focus-within:ring-amber-400/10">
                 <Landmark size={15} className="shrink-0 text-amber-400" />
                 <input
+                  value={ifsc}
+                  onChange={(e) => setIfsc(e.target.value)}
                   type="text"
                   id="ifsc"
                   placeholder="e.g. HDFC0001234"
@@ -144,6 +158,8 @@ const BankDetails = () => {
               <div className="flex items-center gap-2.5 rounded-lg border border-white/10 bg-[#0B0B0B] px-3 transition-all focus-within:border-amber-400 focus-within:ring-2 focus-within:ring-amber-400/10">
                 <Phone size={15} className="shrink-0 text-amber-400" />
                 <input
+                  value={mobileNumber}
+                  onChange={(e) => setMobileNumber(e.target.value)}
                   type="tel"
                   inputMode="numeric"
                   id="mobile"
@@ -168,6 +184,8 @@ const BankDetails = () => {
               <div className="flex items-center gap-2.5 rounded-lg border border-white/10 bg-[#0B0B0B] px-3 transition-all focus-within:border-amber-400 focus-within:ring-2 focus-within:ring-amber-400/10">
                 <Wallet size={15} className="shrink-0 text-amber-400" />
                 <input
+                  value={upi}
+                  onChange={(e) => setUpi(e.target.value)}
                   type="text"
                   id="upi"
                   placeholder="name@upi"
